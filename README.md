@@ -25,10 +25,8 @@
 gemini extensions install https://github.com/synaptic-weave/total-recall-gemini
 ```
 
-### 2. Install Python dependencies
-```bash
-pip install apsw sqlite-vec sentence-transformers cryptography keyring mnemonic numpy
-```
+### 2. Automatic Dependency Setup
+Total Recall includes a "Lazy Bootstrapper." On its first run (when you first type `/recall` or `/www`), the extension will automatically check for and install all required Python libraries via pip. No manual installation is required.
 
 ---
 
