@@ -1,0 +1,8 @@
+description = "Summarize the last 10 messages from the current project"
+prompt = """
+Below are the last 10 messages from my work in the current project:
+
+!{python3 ./scripts/recall.py www}
+
+Provide a concise summary of what we were working on and what the immediate next steps are.
+"""

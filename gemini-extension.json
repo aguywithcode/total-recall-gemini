@@ -1,0 +1,9 @@
+{
+  "name": "total-recall-gemini",
+  "version": "0.1.0",
+  "description": "Persistent, semantic search over your local conversation history.",
+  "hooks": {
+    "SessionEnd": "bash ./hooks/ingest.sh",
+    "PreCompress": "bash ./hooks/ingest.sh"
+  }
+}

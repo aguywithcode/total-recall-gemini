@@ -1,0 +1,7 @@
+apsw
+sqlite-vec
+sentence-transformers
+cryptography
+keyring
+mnemonic
+numpy
