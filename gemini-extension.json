@@ -1,7 +1,7 @@
 {
   "name": "total-recall-gemini",
   "version": "0.1.0",
-  "description": "Persistent, semantic search over your local conversation history.",
+  "description": "Weaving long-term memory and semantic intelligence into the Gemini CLI. A Synaptic Weave Utility.",
   "hooks": {
     "SessionEnd": "bash ./hooks/ingest.sh",
     "PreCompress": "bash ./hooks/ingest.sh"
