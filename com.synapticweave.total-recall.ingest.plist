@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.synapticweave.total-recall.ingest</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/michaelbrown/.pyenv/versions/3.13.4/bin/python3</string>
+        <string>/Users/michaelbrown/Documents/Gemini/projects/total-recall-gemini/scripts/recall.py</string>
+        <string>ingest</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>3600</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/michaelbrown/.gemini/logs/total-recall-ingest.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/michaelbrown/.gemini/logs/total-recall-ingest.error.log</string>
+</dict>
+</plist>

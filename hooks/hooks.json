@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "SessionEnd": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "total-recall-session-end",
+            "type": "command",
+            "command": "bash ${extensionPath}/hooks/ingest.sh",
+            "description": "Ingests session history on session end."
+          }
+        ]
+      }
+    ],
+    "PreCompress": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "total-recall-pre-compress",
+            "type": "command",
+            "command": "bash ${extensionPath}/hooks/ingest.sh",
+            "description": "Ingests session history before context compression."
+          }
+        ]
+      }
+    ]
+  }
+}

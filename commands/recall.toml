@@ -2,7 +2,7 @@ description = "Semantic search through your past conversations"
 prompt = """
 Below are semantically related snippets from my past conversations regarding "{{args}}":
 
-!{python3 ./scripts/recall.py search "{{args}}"}
+!{python3 "${extensionPath}/scripts/recall.py" search "{{args}}"}
 
 Analyze these past interactions and answer my query based on this context.
 """

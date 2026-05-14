@@ -1,9 +1,13 @@
 {
   "name": "total-recall-gemini",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Weaving long-term memory and semantic intelligence into the Gemini CLI. A Synaptic Weave Utility.",
-  "hooks": {
-    "SessionEnd": "bash ./hooks/ingest.sh",
-    "PreCompress": "bash ./hooks/ingest.sh"
+  "mcpServers": {
+    "total-recall": {
+      "command": "python3",
+      "args": [
+        "${extensionPath}/scripts/mcp_server.py"
+      ]
+    }
   }
 }

@@ -5,7 +5,7 @@ import subprocess
 def check_and_install_dependencies():
     required_packages = [
         "apsw", "sqlite-vec", "sentence-transformers", 
-        "cryptography", "keyring", "mnemonic", "numpy"
+        "cryptography", "keyring", "mnemonic", "numpy", "mcp"
     ]
     missing = []
     for pkg in required_packages:
@@ -254,16 +254,42 @@ def where_were_we(master_key, project_tag=None, limit=10):
         except: print(f"[{row[2]}] {row[1].upper()}: [Decryption Error]")
     conn.close()
 
-def ingest_history(master_key):
+def get_last_ingest_time(conn):
+    cursor = conn.cursor()
+    cursor.execute('CREATE TABLE IF NOT EXISTS kv_store (key TEXT PRIMARY KEY, value TEXT);')
+    res = cursor.execute("SELECT value FROM kv_store WHERE key = 'last_ingest_time'").fetchone()
+    return float(res[0]) if res else 0
+
+def set_last_ingest_time(conn, timestamp):
+    cursor = conn.cursor()
+    cursor.execute("INSERT OR REPLACE INTO kv_store (key, value) VALUES ('last_ingest_time', ?)", (str(timestamp),))
+
+def ingest_history(master_key, target_path=None):
     init_db()
     conn = get_connection()
     cursor = conn.cursor()
     gemini_tmp = os.path.expanduser("~/.gemini/tmp")
-    chat_files = glob.glob(f"{gemini_tmp}/*/chats/**/*.jsonl", recursive=True)
-    embed_model = get_embedding_model()
+    
+    start_time = datetime.now().timestamp()
+
+    if target_path:
+        chat_files = [target_path]
+    else:
+        # Get the last time we successfully ran a scan
+        last_run = get_last_ingest_time(conn)
+        
+        all_files = glob.glob(f"{gemini_tmp}/*/chats/**/*.jsonl", recursive=True)
+        # Look for files modified since our last scan (with a 5-min safety overlap)
+        chat_files = [f for f in all_files if os.path.getmtime(f) > (last_run - 300)]
+        
+        # Always include the absolute latest file just in case
+        if all_files and not chat_files:
+            chat_files = [max(all_files, key=os.path.getmtime)]
+
     new_chunk_ids = []
 
     for file_path in chat_files:
+        if not os.path.exists(file_path): continue
         with open(file_path, 'r') as f:
             session_metadata = None
             session_messages = []
@@ -288,6 +314,9 @@ def ingest_history(master_key):
                 
                 ciphertext, nonce = encrypt_text(text, master_key)
                 content_hash = hashlib.sha256(text.encode()).hexdigest()
+                
+                # Lazy-load model only if we actually have new chunks to process
+                embed_model = get_embedding_model()
                 embedding = embed_model.encode(text, show_progress_bar=False)
                 
                 path_parts = file_path.split(os.sep)
@@ -311,7 +340,14 @@ def ingest_history(master_key):
                     tid = get_or_create_tag(conn, tname, master_key)
                     cursor.execute("INSERT OR IGNORE INTO chunk_tags (chunk_id, tag_id) VALUES (?, ?)", (msg_id, tid))
                 new_chunk_ids.append(msg_id)
-    if new_chunk_ids: link_new_chunks(conn, new_chunk_ids)
+    
+    if new_chunk_ids: 
+        link_new_chunks(conn, new_chunk_ids)
+    
+    # Update the last ingest time if we just did a full-ish scan
+    if not target_path:
+        set_last_ingest_time(conn, start_time)
+        
     conn.close()
 
 def link_new_chunks(conn, new_ids, threshold=0.75):
@@ -372,7 +408,7 @@ def search_history(query, master_key, top_n=5):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "ingest":
         mk = get_master_key()
-        ingest_history(mk)
+        ingest_history(mk, sys.argv[2] if len(sys.argv) > 2 else None)
     elif len(sys.argv) > 1 and sys.argv[1] == "www":
         mk = get_master_key()
         where_were_we(mk, sys.argv[2] if len(sys.argv) > 2 else None)
